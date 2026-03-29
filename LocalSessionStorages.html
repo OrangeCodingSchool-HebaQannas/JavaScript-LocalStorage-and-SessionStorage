@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Local and Session Storage</title>
+
+
+    <style>
+        /* task1 */
+
+        .task1 h1{
+            color: #0e2451;
+        }
+
+        #input{
+            border: 1px solid #1554d1;
+        }
+
+        #save-name{
+            background-color: #1554d1;
+            color: white;
+            border-radius: 20px;
+            border: none;
+            padding: 5px;
+            cursor: pointer;
+        }
+/* task2 */
+        #display{
+            background: #0fe8c8;
+            margin-top: 7px;
+            border-radius: 20px;
+            border: none;
+            padding: 5px;
+            cursor: pointer;
+
+        }
+
+        /* task3 */
+
+.user-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+
+.delete-btn {
+    background-color: #ff4d4f;
+    color: white;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.delete-btn:hover {
+    background-color: #d9363e;
+}
+
+.container {
+    display: flex;
+    margin-bottom: 20px;
+}
+
+#search {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px 0 0 4px;
+}
+
+#clear-btn {
+    background-color: #1890ff;
+    color: white;
+    border: none;
+    padding: 0 15px;
+    border-radius: 0 4px 4px 0;
+    cursor: pointer;
+}
+        
+    </style>
+</head>
+<body>
+    
+<!-- task1 -->
+
+<div class="task1">
+    <h1>Task 1</h1>
+    <input type="text" id="input1" placeholder="Write a name">
+    <button id="save-name">Save Name</button>
+    <p id="dis-name"></p>
+</div>
+
+<hr>
+
+<div class="task2">
+    <h1>Task 2</h1>
+    <input type="text" id="input2" placeholder="Write a Name">
+    <input type="email" id="email" placeholder="Write an Email">
+    <button id="display">Display Information</button>
+    <p id="dis-user"></p>
+</div>
+
+<hr>
+
+<div class="task 3">
+    <h1>Task 3</h1>
+<div class="container">
+    <input type="search" id="search" placeholder="search users">
+    <button id="clear-btn">Clear</button>
+    
+</div>
+        <div class="result">
+            <h3>Results:</h3>
+            <ul id="result-list"></ul>
+        </div>
+
+    
+
+</div>
+
+<script>
+    
+    // task1
+    const input = document.getElementById("input1");
+    const btn=document.getElementById("save-name");
+    const disName= document.getElementById("dis-name");
+
+
+    btn.addEventListener('click', function(){
+
+    localStorage.setItem("name",input.value);
+    const name=localStorage.getItem("name");
+    disName.textContent=name;
+
+    });
+
+    // task2
+
+    const input2= document.getElementById("input2");
+    const email=document.getElementById("email");
+    const btn2= document.getElementById("display");
+    const disUser=document.getElementById("dis-user");
+
+    
+
+
+    btn2.addEventListener('click', function(){
+      
+        const user={
+        name:input2.value,
+        email: email.value
+    }
+if (user.name === "" || user.email==="") return;
+
+    localStorage.setItem("user",JSON.stringify(user));
+
+
+    const data= localStorage.getItem("user");
+    const parsedUser = JSON.parse(data);
+
+    disUser.textContent=`Name: ${parsedUser.name} || ${parsedUser.email}`;
+   
+
+    });
+
+    
+ window.addEventListener('DOMContentLoaded', function(){
+        const data=localStorage.getItem("user");
+        if(data){
+            const saved =JSON.parse(data);
+            disUser.textContent=`Name: ${saved.name} || ${saved.email}`;
+        }
+    });
+
+// task3
+
+const search = document.getElementById("search");
+const resutList = document.getElementById("result-list");
+const clearBtn = document.getElementById("clear-btn");
+
+    const users = JSON.parse(localStorage.getItem("users")) || [
+        { name: "ahmad" },
+        { name: "Ali" },
+        { name: "Sara" },
+        { name: "Lana" },
+    ];
+
+function handleSearch(searchTerm){
+        resutList.innerHTML="";
+        
+        if(!searchTerm || searchTerm === "") return;
+
+        const matches = users.filter(u=> u.name.toLowerCase().includes(searchTerm.toLowerCase()));
+
+         if(matches.length>0 && search.value !== ""){
+             matches.forEach(u => {const li=document.createElement("li");
+
+             li.className = "user-row";
+             li.innerHTML=`<div class="user-info">
+                    <div class="avatar"></div>
+                    <span>${u.name}</span>
+                </div>
+                <button class="delete-btn">✕ Delete</button>
+            `;
+                 resutList.appendChild(li);
+             });
+         }
+        else if(search.value !==""){
+             resutList.innerHTML="<li> No Users Found</li>"
+         }
+    }
+
+
+    search.addEventListener('input', function(){
+        localStorage.setItem("lastSearch", search.value);
+        handleSearch(search.value);
+    })
+
+     window.addEventListener('DOMContentLoaded',function(){
+         const savedSearch =localStorage.getItem("lastSearch");
+
+         if(savedSearch){
+             search.value =savedSearch;
+             handleSearch(savedSearch);
+            }
+     });
+
+
+
+ 
+</script>
+</body>
+</html>
